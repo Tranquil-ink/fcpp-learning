@@ -128,3 +128,23 @@ for (i = 0; i < n; ++i) {}
 
 ## 记忆化搜索时，不要忘记在递归之后要加新增项
 4-2-6滑雪，dfs[x][y]=dfs[x1][y1]+1
+
+## 当编译错误`redeclared as different kind of entity` 或 `reference to 'time' is ambiguous`，说明和库函数重名了
+
+## 全局数组初始化，大小需要输入来确定时：
+1. 在main里开
+2. 在全局开，则先开空数组，在main里resize或者assign
+```cpp
+//典型错误
+int T,M;
+vector<int> time(M+1,0);
+vector<int> val(M+1,0);
+int main(){} //这样在初始化长度为0，在main里用就越界
+```
+
+## 三目表达式 条件 ? 真值 : 假值
+`?` 和 : 要在同一层括号里
+```cpp
+cout<<(a ? b:c); //correct
+cout<<(a ? (b:c)) //compile error
+```

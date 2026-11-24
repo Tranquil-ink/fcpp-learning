@@ -36,7 +36,7 @@ int dfs(int x,int y, vector<vector<int>> &mem, vector<vector<int>> &v){
         int y1 = y+ny[i];
         if(x1>=0&&x1<mem.size()&&y1>=0&&y1<mem[0].size()){
             if(v[x1][y1]<v[x][y])
-                maxlength = max(maxlength,dfs(x1,y1,mem,v));
+                maxlength = max(maxlength,1+dfs(x1,y1,mem,v));
         }
     }
     mem[x][y]=maxlength;
@@ -58,7 +58,7 @@ int main() {
     }
     for(int i=0;i<r;i++){
         for(int j=0;j<c;j++){
-            maxresult = max(maxresult,1+dfs(i,j,mem,v));
+            maxresult = max(maxresult,dfs(i,j,mem,v));
         }
     }
     cout<<maxresult;
