@@ -148,3 +148,16 @@ int main(){} //这样在初始化长度为0，在main里用就越界
 cout<<(a ? b:c); //correct
 cout<<(a ? (b:c)) //compile error
 ```
+
+## 多组测试数据+全局变量vector：用assign，别用resize
+
+## 3-5-5 当涉及从右往左遍历时,注意下标不要写错
+```cpp
+            for(int j=1;j<m;j++){
+                L[j] = max(dp[i-1][j],L[j-1]) + w[i][j];
+                R[m-1-j] = max(dp[i-1][m-1-j],R[m-j]) + w[i][m-1-j];    //所有j下标都要改
+            }
+```
+
+## 多个数的min：
+`min({a,b,c})` algorithm库

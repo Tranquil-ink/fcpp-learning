@@ -9,3 +9,58 @@
 关于输出
 n行，每行输出对应一个输入。输出应是一个正整数，是对应于b的皇后串 */
 
+
+
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+
+
+const int T = 8;
+
+vector<int> usedcol(T,0);
+
+//主队角线 i-j = -7 ~ 7； i-j+7 = 0 - 14 
+//次对角线 i+j = 0 - 14
+
+vector <int> useddiag((2*T-1),0);
+vector <int> usedanti((2*T-1),0);
+vector <long long> res{};
+string state{};
+
+void search(int i){
+    if (i==T) {
+        res.push_back(stoll(state));
+    }
+    for(int j = 0; j<T;j++){
+        if(!usedcol[j]&&!useddiag[i-j+T-1]&&!usedanti[i+j]){
+            state+=(char)(j+'1');
+            usedcol[j]=1;
+            useddiag[i-j+T-1]=1;
+            usedanti[i+j]=1;
+            search(i+1);
+            state.erase(state.length()-1);
+            usedcol[j]=0;
+            useddiag[i-j+T-1]=0;
+            usedanti[i+j]=0;
+        }
+    }
+
+}
+
+int main() {
+    search(0);
+    sort(res.begin(),res.end());
+    int n;
+    cin>>n;
+    while(n--){
+        int m;
+        cin>>m;
+        cout<<res[m-1]<<'\n';
+    }
+    return 0;
+}
+

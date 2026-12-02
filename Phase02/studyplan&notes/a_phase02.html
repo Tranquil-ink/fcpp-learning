@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计算概论 A Phase02：搜索、回溯与动态规划系统梳理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian · Technical Study Brief · Split Header · Narrative -> Diagrams -> Tables -> Exam Strategy · Plus Jakarta Sans + Newsreader + JetBrains Mono · Crisp Gallery White (#FFFFFF) + Cobalt/Teal · 0px radius · Giant KPI/Rule Metric · Decision Flowchart + Paradigm Map SVGs */
+:root {
+  --paper: #FFFFFF;
+  --band: #F4F6F8;
+  --ink: #0F172A;
+  --ink2: #334155;
+  --mute: #526071;
+  --hair: #E2E8F0;
+  --accent: #2563EB;
+  --accent-text: #1D4ED8;
+  --accent-2: #0D9488;
+  --accent-2-text: #0F766E;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+
+.col-1-12 { grid-column: 1 / -1; }
+.col-1-4 { grid-column: 1 / span 4; }
+.col-5-12 { grid-column: 5 / span 8; }
+.col-1-7 { grid-column: 1 / span 7; }
+.col-8-12 { grid-column: 8 / span 5; }
+.col-1-8 { grid-column: 1 / span 8; }
+
+.measure {
+  max-width: 68ch;
+}
+
+h1 {
+  font-size: clamp(36px, 4.2vw, 54px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink2);
+  margin: 0 0 32px;
+  max-width: 62ch;
+}
+
+.hero-split {
+  padding-bottom: 48px;
+  border-bottom: 2px solid var(--ink);
+  align-items: end;
+}
+
+.hero-stat {
+  border-left: 2px solid var(--accent);
+  padding-left: 24px;
+}
+
+.hero-num {
+  font-size: clamp(48px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.hero-stat-desc {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+
+.sec {
+  margin-top: 68px;
+}
+
+h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 20px;
+  color: var(--ink);
+}
+
+h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 16px;
+  color: var(--ink2);
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  color: var(--accent-text);
+  background: #F1F5F9;
+  padding: 2px 6px;
+}
+
+.answer-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  padding: 28px 0 36px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.strip-item {
+  border-top: 2px solid var(--hair);
+  padding-top: 16px;
+}
+
+.strip-item.primary {
+  border-top-color: var(--accent);
+}
+
+.strip-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.strip-body {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.6;
+}
+
+.split-row {
+  padding-top: 28px;
+  border-top: 1px solid var(--hair);
+  margin-top: 28px;
+}
+
+.split-row:first-of-type {
+  margin-top: 0;
+}
+
+.callout-quote {
+  font-family: 'Newsreader', 'Noto Sans SC', serif;
+  font-style: italic;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.4;
+  color: var(--ink);
+  border-left: 3px solid var(--accent-2);
+  padding: 8px 0 8px 28px;
+  margin: 48px 0;
+  max-width: 58ch;
+}
+
+.band-full {
+  background: var(--band);
+  margin: 68px calc(-1 * clamp(24px, 10.4vw, 112px));
+  padding: 56px clamp(24px, 10.4vw, 112px);
+}
+
+figure {
+  margin: 36px 0;
+  padding: 0;
+}
+
+figure .fig-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+figcaption {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 12px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+th {
+  font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--mute);
+  padding: 12px 14px 12px 0;
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
+}
+
+td {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.mono-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--accent-text);
+}
+
+ul.clean-list {
+  margin: 12px 0 20px;
+  padding-left: 20px;
+  color: var(--ink2);
+}
+
+ul.clean-list li {
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+.two-col-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 40px;
+  margin-top: 24px;
+}
+
+.module-block {
+  border-top: 1px solid var(--hair);
+  padding-top: 18px;
+}
+
+.module-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--accent-2-text);
+  margin-bottom: 6px;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .col-1-4, .col-5-12, .col-1-7, .col-8-12, .col-1-8 {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 2px solid var(--accent);
+    padding-left: 0;
+    padding-top: 16px;
+    margin-top: 24px;
+  }
+  .answer-strip, .two-col-list {
+    grid-template-columns: 1fr;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO: Answer-First Split -->
+  <header class="grid-12 hero-split">
+    <div class="col-1-8">
+      <h1>把递推、搜索与回溯拆回各自的边界</h1>
+      <p class="deck">围绕你上传的《计算概论 A｜动态规划做题计划》与 Phase02 考核范围（3 小时 9 题），厘清“为什么 DP 不只是递推”“DFS 何时无法被 DP 替代”“回溯除了输出所有方案还能做什么”。</p>
+    </div>
+    <div class="col-8-12 hero-stat">
+      <div class="hero-num">6 + 3</div>
+      <div class="hero-stat-desc">Phase02 算法版图由 <strong>6 类 DP 状态模型</strong>与 <strong>3 类搜索/基础实现板块</strong>构成，区分它们的关键不在代码写法，而在<strong>状态是否无后效性</strong>与<strong>是否构成有向无环图（DAG）</strong>。</div>
+    </div>
+  </header>
+
+  <!-- 3-Column Direct Answer Strip -->
+  <section class="answer-strip">
+    <div class="strip-item primary">
+      <div class="strip-title">1. DP 为什么感觉“都是递推”？</div>
+      <div class="strip-body">递推只是 DP 自底向上填表的<strong>实现外壳</strong>。真正把 DP 分成六大板块的，是<strong>状态怎么定义</strong>（前缀、网格、容量、划分、双序列、区间）以及子问题之间的<strong>拓扑依赖方向</strong>。</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-title">2. DFS 几乎都能用 DP 替代吗？</div>
+      <div class="strip-body">只有满足<strong>无后效性 + 重叠子问题 + 无环（DAG）</strong>的 DFS（即记忆化搜索）才等价于 DP。只要决策依赖<strong>完整历史路径</strong>（如棋盘不重复走）或需要<strong>枚举具体构造</strong>，DP 就无能为力。</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-title">3. 回溯只能输出所有方案、很慢吗？</div>
+      <div class="strip-body">回溯是“带撤销现场的 DFS”。在 3h 9 题考场上，它既能直接拿小数据（<code>N ≤ 20</code>）的<strong>计数/最值满分</strong>，也能配合剪枝做外层搜索（如连续邮资），更是你考场写 DP 时的<strong>暴力对拍与保底利器</strong>。</div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: DFS vs Backtracking vs Memoization vs DP -->
+  <section class="sec">
+    <h2>搜索与动态规划的真实分界：不是递归与循环，而是图的结构</h2>
+    <p class="measure">很多初学者的直觉是“DFS = 递归，DP = 循环递推”。这个直觉在写代码时很容易把人带偏：事实上，<strong>记忆化搜索本身就是递归写的 DP</strong>，而斐波那契、爬楼梯则是没有决策选择的纯递推。区分这四种范式，只需要看两个问题：<strong>状态转移有没有环（或依赖历史）</strong>，以及<strong>子问题会不会重复计算</strong>。</p>
+
+    <figure>
+      <div class="fig-title">同一棵搜索树，剪枝成为回溯，合并重叠子问题成为动态规划</div>
+      <svg viewBox="0 0 700 390" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DFS、回溯、记忆化搜索与递推DP的关系图">
+        <!-- Background grid lines -->
+        <line x1="20" y1="95" x2="680" y2="95" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="20" y1="220" x2="680" y2="220" stroke="#E2E8F0" stroke-width="1"/>
+
+        <!-- Root Node -->
+        <rect x="230" y="18" width="240" height="52" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+        <text x="350" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">递归分解问题（DFS 思维起点）</text>
+        <text x="350" y="60" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#526071">把大问题拆成一步步选择</text>
+
+        <!-- Split Arrows -->
+        <path d="M 290 70 L 175 118" stroke="#0F172A" stroke-width="1.8" fill="none"/>
+        <polygon points="175,118 184,111 180,121" fill="#0F172A"/>
+        <path d="M 410 70 L 525 118" stroke="#2563EB" stroke-width="1.8" fill="none"/>
+        <polygon points="525,118 520,121 516,111" fill="#2563EB"/>
+
+        <!-- Condition Labels on Branches -->
+        <text x="148" y="90" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#0F172A">依赖历史路径 / 需具体方案</text>
+        <text x="550" y="90" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#1D4ED8">无后效性 + 重叠子问题 (DAG)</text>
+
+        <!-- Left Branch: Backtracking / Plain DFS -->
+        <rect x="40" y="122" width="270" height="76" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+        <text x="175" y="146" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">回溯搜索（带撤销的 DFS）</text>
+        <text x="175" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">记录 vis[] 或当前路径，退回时恢复</text>
+        <text x="175" y="187" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#526071">典型：3-2-4 棋盘问题、全排列、剪枝搜索</text>
+
+        <!-- Right Branch: DP Family -->
+        <rect x="390" y="122" width="270" height="76" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+        <text x="525" y="146" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#1D4ED8">动态规划（合并相同状态）</text>
+        <text x="525" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">状态只由几个参数决定，与怎么走到无关</text>
+        <text x="525" y="187" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#526071">同一状态只算一次，复杂度降为多项式</text>
+
+        <!-- Sub-branches under Backtracking -->
+        <path d="M 175 198 L 175 242" stroke="#0F172A" stroke-width="1.5" fill="none"/>
+        <polygon points="175,242 171,234 179,234" fill="#0F172A"/>
+        <rect x="40" y="246" width="270" height="118" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="56" y="270" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">为什么不能用 DP 替代？</text>
+        <text x="56" y="294" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">1. 状态必须包含“走过哪些格子” → 状态数 2ⁿ</text>
+        <text x="56" y="316" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">2. 题目要求输出所有方案 / 字典序方案</text>
+        <text x="56" y="338" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">3. 最优性剪枝依赖“当前已知全局最优解”</text>
+        <text x="56" y="356" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#0F766E">备注：若仅求无权图最短步数，改用 BFS</text>
+
+        <!-- Sub-branches under DP: Memoization vs Bottom-up -->
+        <path d="M 465 198 L 430 242" stroke="#2563EB" stroke-width="1.5" fill="none"/>
+        <polygon points="430,242 432,233 439,238" fill="#2563EB"/>
+        <path d="M 585 198 L 605 242" stroke="#0D9488" stroke-width="1.5" fill="none"/>
+        <polygon points="605,242 598,236 606,233" fill="#0D9488"/>
+
+        <!-- Memoized DFS -->
+        <rect x="345" y="246" width="160" height="118" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+        <text x="425" y="270" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#1D4ED8">记忆化搜索</text>
+        <text x="425" y="290" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">自顶向下（DFS+memo）</text>
+        <text x="425" y="312" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#526071">拓扑序不明显时首选</text>
+        <text x="425" y="332" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#526071">自动跳过无效状态</text>
+        <text x="425" y="353" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#1D4ED8">例：4-2-6 滑雪、486</text>
+
+        <!-- Bottom-up DP -->
+        <rect x="520" y="246" width="160" height="118" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+        <text x="600" y="270" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F766E">递推填表 DP</text>
+        <text x="600" y="290" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">自底向上（for 循环）</text>
+        <text x="600" y="312" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#526071">按拓扑序（长度/容量）</text>
+        <text x="600" y="332" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#526071">常数小、可滚动压维</text>
+        <text x="600" y="353" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#0F766E">例：采药、石子归并</text>
+      </svg>
+      <figcaption>根据你已学的 BFS、记忆化搜索与回溯剪枝整理：记忆化搜索与递推 DP 本质等价，区别只在求值顺序。</figcaption>
+    </figure>
+
+    <div class="callout-quote">
+      “无后效性”不是一句空话：它的实操检验标准只有一条——当你站在状态 S 时，后续能拿到的最优解，是否完全不需要知道你是通过哪条路径走到 S 的？
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>范式</th>
+          <th>核心机制与求值顺序</th>
+          <th>什么时候必须用它 / 优先用它</th>
+          <th>典型复杂度</th>
+          <th>你的计划对应题目</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>BFS 广度优先</td>
+          <td>队列按层扩展，首次入队即最短步数</td>
+          <td>无权图/网格的最短步数、最少操作次数、连通块染色</td>
+          <td class="mono-val">O(V + E)</td>
+          <td>网格可达性、<code>4-1-8 小游戏</code></td>
+        </tr>
+        <tr>
+          <td>回溯（DFS+撤销）</td>
+          <td>递归枚举决策树，配合 <code>vis[]</code> 与上下界剪枝</td>
+          <td>状态依赖历史路径、必须输出所有方案、<code>N ≤ 20</code> 小规模搜索、外层参数搜索</td>
+          <td class="mono-val">O(kⁿ) / O(n!)</td>
+          <td><code>3-2-4 棋盘问题</code>、<code>3-2-5</code>(小规模)、<code>4-1-4 连续邮资</code>(外层)</td>
+        </tr>
+        <tr>
+          <td>记忆化搜索</td>
+          <td>自顶向下递归 + <code>memo</code> 数组缓存子问题</td>
+          <td>满足无后效性且无环，但依赖顺序不规则（不能简单按行/列循环）或状态稀疏</td>
+          <td class="mono-val">状态数 × 转移</td>
+          <td><code>4-2-6 滑雪</code>、<code>3-2-6 分解因数</code>、<code>力扣 486 / 241</code></td>
+        </tr>
+        <tr>
+          <td>递推填表 DP</td>
+          <td>自底向上按拓扑序用 <code>for</code> 循环填表</td>
+          <td>拓扑序明确（下标、容量、区间长度），需要省空间（滚动数组）或追求极致常数</td>
+          <td class="mono-val">状态数 × 转移</td>
+          <td><code>3-5-8 采药</code>、<code>3-4-5 LCS</code>、<code>3-5-9 石子归并</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 2: Why Backtracking is NOT "useless/slow" -->
+  <section class="sec">
+    <h2>纠正对回溯的误解：它不是慢，而是处理“非马尔可夫”问题的唯一解</h2>
+    <div class="grid-12 split-row">
+      <div class="col-1-4">
+        <h3>误区 1：回溯只能输出所有方案</h3>
+      </div>
+      <div class="col-5-12">
+        <p><strong>事实：求方案数、判可行性、甚至求最值，只要数据小或结构有环，都得用回溯。</strong>比如你的作业 <code>3-2-4 棋盘问题</code>（在特定格子放 <code>k</code> 个棋子，同行同列不冲突），只问方案总数而不输出方案，但因为每一列放没放过棋子会影响后续所有行，普通线性 DP 存不下“哪几列用过”，在 <code>n ≤ 8</code> 时回溯就是最直接的正解。又比如 <code>3-2-9 集合里的乘法</code>（<code>N ≤ 16</code>），回溯直接枚举选或不选即可。</p>
+      </div>
+    </div>
+
+    <div class="grid-12 split-row">
+      <div class="col-1-4">
+        <h3>误区 2：回溯总是很慢，不如 DP</h3>
+      </div>
+      <div class="col-5-12">
+        <p><strong>事实：回溯靠剪枝能跑出极快的速度，且常与 DP 组成“复合算法”。</strong>回溯的快慢取决于<strong>搜索顺序</strong>和<strong>三类剪枝</strong>（可行性剪枝：当前已经超限/无解立刻 <code>return</code>；最优性剪枝：当前值加上后面理论最好情况都比不过 <code>best_ans</code> 立刻 <code>return</code>；排除等效冗余：如组合问题规定下标递增枚举）。在进阶题 <code>4-1-4 连续邮资问题</code> 中，外层用回溯枚举邮票面值（带上下界剪枝），内层用 DP 计算当前面值能连续覆盖到多少——<strong>回溯和 DP 是搭档，不是冤家</strong>。</p>
+      </div>
+    </div>
+
+    <div class="grid-12 split-row">
+      <div class="col-1-4">
+        <h3>考场隐藏用法：暴力对拍器</h3>
+      </div>
+      <div class="col-5-12">
+        <p>在 3 小时 9 题的机考里，DP 最容易错在<strong>边界初始化</strong>和<strong>转移遗漏</strong>（如 <code>P1874 快速求和</code> 的前导零、<code>3-4-4</code> 全负数）。如果你先花 5 分钟写一个 15 行的回溯暴力，既能保证哪怕 DP 推不出来也有部分分，还能用它生成小样例答案跟你的 DP 对拍（就像你计划里用 <code>3-2-5</code> 的回溯去对拍背包计数）。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: The 6 DP Modules (Full-Bleed Band) -->
+  <section class="band-full">
+    <h2>动态规划六大板块拆解：别背代码，按“状态长什么样”来分类</h2>
+    <p class="measure">你的学习计划把 DP 拆成了七轮，其实底层就是<strong>六种完全不同的“状态建模视角”</strong>。当你觉得“都是递推”时，是因为你只看到了 <code>for</code> 循环，没看到每种模型在回答什么问题。下面对照你计划里的原题，把六大板块的<strong>状态定义、转移特征与高频死坑</strong>一次理清。</p>
+
+    <div class="two-col-list">
+      <div class="module-block">
+        <div class="module-tag">板块 01 · 线性与坐标递推（第一轮）</div>
+        <h3>“前 i 个” vs “必须以 i 结尾”</h3>
+        <p>一维 DP 最核心的分水岭就是这两个状态定义。<strong>只求全局最优且转移只看相邻</strong>时，用“前 <code>i</code> 个”即可（<code>3-4-4 不相邻最大和</code>：<code>dp[i] = max(dp[i-1], dp[i-2] + a[i])</code>）；一旦题目要求<strong>连续性</strong>或<strong>递增等序列关系</strong>，必须定义“以 <code>i</code> 结尾”（<code>P1115 最大子段和</code>：<code>dp[i] = max(a[i], dp[i-1] + a[i])</code>），最后答案是所有 <code>dp[i]</code> 的最大值而非 <code>dp[n]</code>。</p>
+        <p><strong>常见死坑：</strong>全负数样例直接输出 0（错误初始化）；<code>3-4-3 最大子矩阵</code> 需要枚举上下边界把二维压成一维最大子段和。</p>
+      </div>
+
+      <div class="module-block">
+        <div class="module-tag">板块 02 · 网格与 DAG 路径（第一、四轮）</div>
+        <h3>拓扑序决定了用循环还是记忆化</h3>
+        <p>普通网格只能向右/向下走（<code>P1216 数字三角形</code>、<code>P1002 过河卒</code>），坐标天然按行/列递增构成拓扑序，直接双重循环。一旦出现<strong>可向四个方向走但权值严格递减</strong>（<code>4-2-6 滑雪</code>），拓扑序变成按高度排序，直接写<strong>记忆化搜索</strong>最稳；若每行内可左右走但不能回头向上（<code>3-5-5 最优路径</code>），则逐行先从左扫一遍、再从右扫一遍。</p>
+        <p><strong>常见死坑：</strong><code>P1002 过河卒</code> 起点本身在马的控制点内；<code>P1544 三倍经验</code> / <code>P1004 方格取数</code> 需在状态里增加“已用次数”或“两条路同步走”的维度。</p>
+      </div>
+
+      <div class="module-block">
+        <div class="module-tag">板块 03 · 背包与容量计数（第二轮）</div>
+        <h3>循环顺序决定“选几次”和“算不算顺序”</h3>
+        <p>状态核心是 <code>dp[c]</code>（容量/目标和为 <code>c</code>）。<strong>0-1 背包</strong>（每件至多一次，如 <code>3-5-8 采药</code>、<code>力扣 416</code>）内层容量<strong>倒序</strong>；<strong>完全背包</strong>（无限次取，如 <code>P1616</code>、<code>P2842 纸币1</code>）内层容量<strong>正序</strong>。求计数时，<strong>外物品内容量</strong>算的是<strong>组合数</strong>（<code>P2834 纸币3</code>，<code>1+2</code> 和 <code>2+1</code> 算一种）；<strong>外容量内物品</strong>算的是<strong>排列数</strong>（<code>力扣 377</code>，<code>1+2</code> 和 <code>2+1</code> 算两种）。</p>
+        <p><strong>常见死坑：</strong>求最少件数/恰好装满时，<code>dp[0]=0</code> 而其余初始化为 <code>+∞</code>（或不可达标记）；求方案数时 <code>dp[0]=1</code>；收益或方案数爆 <code>int</code> 需开 <code>long long</code> 或取模。</p>
+      </div>
+
+      <div class="module-block">
+        <div class="module-tag">板块 04 · 前缀划分与附加状态（第三轮）</div>
+        <h3>把“用了多少资源/分了几段”写进状态</h3>
+        <p>当决策不仅取决于当前位置 <code>i</code>，还取决于前面“切了多少刀”“用了多少个符号”或“当前余数/资源剩多少”时，就加一维：<code>dp[i][k]</code>。如 <code>3-4-2 插入乘号</code> 是“前 <code>i</code> 位插 <code>k</code> 个乘号”；<code>3-3-2 子集合划分</code> 是“前 <code>i</code> 个元素分成 <code>k</code> 组”；<code>3-5-7 “马”和电话</code> 是“走了 <code>len</code> 步且停在按键 <code>d</code>”；<code>P1541 乌龟棋</code> 甚至直接用四种卡片剩余张数作四维状态。</p>
+        <p><strong>常见死坑：</strong><code>P1874 快速求和</code> 的字符串数字前导零与 <code>stoi</code> 溢出；<code>P1854 花店橱窗</code> 负分初始化不能用 0，必须用极小负数。</p>
+      </div>
+
+      <div class="module-block">
+        <div class="module-tag">板块 05 · 单序列与双序列对齐（第五轮）</div>
+        <h3>匹配、错位与边界空串初始化</h3>
+        <p><strong>单序列</strong>以 <code>LIS（力扣 300）</code> 为母题，状态 <code>dp[i]</code> 表示以 <code>a[i]</code> 结尾的最长长度，<code>P1091 合唱队形</code> 是左起 LIS 与右起 LIS 在山峰位置拼接。<strong>双序列</strong>以 <code>LCS（3-4-5）</code> 和 <code>编辑距离（P2758）</code> 为母题，<code>dp[i][j]</code> 表示串 A 前 <code>i</code> 个与串 B 前 <code>j</code> 个的对齐代价：末尾相等时由 <code>dp[i-1][j-1]</code> 转移，不等时分别对应删除（<code>i-1, j</code>）、插入（<code>i, j-1</code>）或替换（<code>i-1, j-1</code>）。</p>
+        <p><strong>常见死坑：</strong>LCS 首行首列初始化为 <code>0</code>，但编辑距离 / <code>4-2-8 碱基的忧伤</code> 首行首列必须初始化为 <code>i × 插入/删除罚分</code>，因为空串对齐非空串需要付出代价。</p>
+      </div>
+
+      <div class="module-block">
+        <div class="module-tag">板块 06 · 区间 DP 与环形/博弈（第六轮）</div>
+        <h3>按长度从小到大填，枚举最后一步合并</h3>
+        <p>当操作是“把相邻两块合并”或“从区间左右两端取数”时，单靠前缀 <code>dp[i]</code> 无法描述剩余片段，必须用 <code>dp[l][r]</code>。<strong>枚举顺序铁律：</strong>外层枚举区间长度 <code>len = 2..n</code>，中层枚举左端点 <code>l</code>（算出 <code>r = l + len - 1</code>），内层枚举最后一次分割点 <code>k</code>（<code>3-5-9 石子归并</code>、<code>P4170 涂色</code>），或直接从 <code>[l+1, r]</code> 与 <code>[l, r-1]</code> 转移（<code>3-4-6 矩阵取数</code>、<code>力扣 486 预测赢家</code>）。</p>
+        <p><strong>常见死坑：</strong>环形问题（<code>P1880 石子合并</code>）必须把数组复制一倍接在后面（长度 <code>2n</code>），最后在所有长度为 <code>n</code> 的区间 <code>dp[i][i+n-1]</code> 中取最值；<code>3-4-6</code> 的“第 <code>i</code> 次取数乘 <code>i</code>”只需通过 <code>n - (r - l)</code> 就能算出当前是第几次，不必多开一维。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Exam Decision Flowchart + Non-DP Phase02 -->
+  <section class="sec">
+    <h2>3 小时 9 题考场实战：30 秒锁定题型的决策流</h2>
+    <p class="measure">Phase02 期末除了动态规划，还包含<strong>模拟与数据结构基础（栈、链表、字符串解析、高精度）</strong>、<strong>快速幂与分治</strong>以及<strong>BFS/最短路</strong>。在 3 小时做 9 道题的节奏下，最怕在一道题上用错范式（比如用回溯硬写 `N=1000` 的 DP，或者用 DP 硬套 `N=8` 的棋盘搜索）。考场读完题，按下面四步看数据范围与约束：</p>
+
+    <figure>
+      <div class="fig-title">先看数据范围 N 与目标类型，再决定用模拟、BFS、回溯还是哪一类 DP</div>
+      <svg viewBox="0 0 700 410" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="考场题型识别决策流程图">
+        <!-- Step 1 -->
+        <rect x="20" y="20" width="180" height="58" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+        <text x="110" y="44" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">1. 无权最短步数/连通</text>
+        <text x="110" y="65" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#526071">网格可达、最少步数</text>
+
+        <path d="M 200 49 L 255 49" stroke="#0F172A" stroke-width="1.5" fill="none"/>
+        <polygon points="255,49 247,45 247,53" fill="#0F172A"/>
+        <rect x="260" y="20" width="420" height="58" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="276" y="45" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">BFS 广度优先搜索（队列 + vis[][]）</text>
+        <text x="276" y="66" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">需要打印路径时记录 pre[][] 前驱；注意起点判重与越界。</text>
+
+        <!-- Step 2 -->
+        <rect x="20" y="102" width="180" height="66" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+        <text x="110" y="126" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">2. N ≤ 20 或输出方案</text>
+        <text x="110" y="146" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#526071">棋盘/集合/历史依赖</text>
+
+        <path d="M 200 135 L 255 135" stroke="#0F172A" stroke-width="1.5" fill="none"/>
+        <polygon points="255,135 247,131 247,139" fill="#0F172A"/>
+        <rect x="260" y="102" width="420" height="66" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="276" y="126" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">回溯搜索 + 剪枝（可行性 / 最优性 / 顺序）</text>
+        <text x="276" y="146" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">先搜分支少的维度；若 N 很大但局部可算，回溯做暴力对拍。</text>
+
+        <!-- Step 3 -->
+        <rect x="20" y="192" width="180" height="122" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+        <text x="110" y="232" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#1D4ED8">3. 最值 / 计数 / 可行性</text>
+        <text x="110" y="254" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">N 在 50 ~ 10⁵ 之间</text>
+        <text x="110" y="274" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#526071">无后效性 → 动态规划</text>
+
+        <path d="M 200 253 L 255 253" stroke="#2563EB" stroke-width="1.8" fill="none"/>
+        <polygon points="255,253 247,249 247,257" fill="#2563EB"/>
+
+        <!-- DP Sub-routes -->
+        <rect x="260" y="192" width="202" height="56" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
+        <text x="272" y="214" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#1D4ED8">有“容量/目标和”上限</text>
+        <text x="272" y="234" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#334155">→ 背包 DP（倒序01 / 正序完全）</text>
+
+        <rect x="478" y="192" width="202" height="56" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
+        <text x="490" y="214" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#1D4ED8">两字符串 / 两数组对齐</text>
+        <text x="490" y="234" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#334155">→ 双序列 dp[i][j]（LCS/编辑）</text>
+
+        <rect x="260" y="258" width="202" height="56" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.2"/>
+        <text x="272" y="280" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#0F766E">合并相邻 / 两端取 / 回文</text>
+        <text x="272" y="300" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#334155">→ 区间 dp[l][r]（按 len 填表）</text>
+
+        <rect x="478" y="258" width="202" height="56" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.2"/>
+        <text x="490" y="280" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#0F766E">切 k 段 / 无规律网格</text>
+        <text x="490" y="300" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#334155">→ 前缀附加维 / 记忆化搜索</text>
+
+        <!-- Step 4 -->
+        <rect x="20" y="336" width="180" height="54" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+        <text x="110" y="359" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">4. N ≥ 10⁶ 或纯规则</text>
+        <text x="110" y="378" text-anchor="middle" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="12.5" fill="#526071">O(n²) 会超时</text>
+
+        <path d="M 200 363 L 255 363" stroke="#0F172A" stroke-width="1.5" fill="none"/>
+        <polygon points="255,363 247,359 247,367" fill="#0F172A"/>
+        <rect x="260" y="336" width="420" height="54" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="276" y="359" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#0F172A">线性扫描 / 贪心 / 栈 / 快速幂 / 字符串专项</text>
+        <text x="276" y="378" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif" font-size="13" fill="#334155">如 4-1-2 缩小积木（双向线性扫描）、4-1-6 最长回文（Manacher）。</text>
+      </svg>
+      <figcaption>机考审题黄金法则：先看 N 的大小（1 秒约跑 10⁷~10⁸ 次简单操作），直接排除超时算法。</figcaption>
+    </figure>
+
+    <h3>Phase02 非 DP 核心板块与复习定位</h3>
+    <p class="measure">根据你计划中核对的 <code>Phase02</code> 第三、第四阶段作业范围，除了上述搜索与 DP 主线外，考场前 4–5 道基础题还稳定考察 C++ 基础实现与经典数据结构：</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>板块</th>
+          <th>核心考点与 C++ 实现要点</th>
+          <th>Phase02 对应题与考场避坑</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>字符串解析与模拟</td>
+          <td><code>getline</code> 读整行、<code>stringstream</code> 切词、状态机逐字符解析（引号/注释/关键字）</td>
+          <td><code>3-3-5 分词</code>、<code>4-2-4 代码查重</code>、<code>4-2-5 单词拼写检查</code>；注意混用 <code>cin &gt;&gt; n</code> 与 <code>getline</code> 前必须吞掉换行符。</td>
+        </tr>
+        <tr>
+          <td>高精度运算</td>
+          <td>大整数加减乘（用 <code>vector&lt;int&gt;</code> 或数组逆序存储，逐位进位与去前导零）</td>
+          <td>常与递推/DP 结合（如大数阶乘、斐波那契或方案数超 <code>long long</code> 的 <code>P1002 过河卒</code> 变式）。</td>
+        </tr>
+        <tr>
+          <td>栈与表达式 / 链表</td>
+          <td>括号匹配、中缀转后缀/表达式树求值、数组模拟链表或指针链表操作</td>
+          <td>为 <code>力扣 241</code> 与期末表达式括号题（<code>2024 第 8 题</code>）打底；注意除零与负号边界。</td>
+        </tr>
+        <tr>
+          <td>快速幂与分治</td>
+          <td>二进制拆分的快速幂取模 <code>O(log b)</code>、二分查找答案/单调性判定</td>
+          <td>注意底数在进循环前先取模，乘法过程防 <code>int</code> 溢出需全程 <code>long long</code>。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 5: Actionable Study Sequence -->
+  <section class="sec">
+    <h2>接下来怎么推进你的做题计划</h2>
+    <p class="measure">你目前已经掌握了 BFS、记忆化搜索和基础回溯剪枝，正处于从“写递归”跨越到“看穿状态结构”的关键节点。按下面三步推进，效率最高：</p>
+    <ul class="clean-list measure">
+      <li><strong>用“一题双写”打通记忆化与递推的任督二脉：</strong>在第一、二轮做 <code>数字三角形</code>、<code>采药</code>、<code>纸币问题 1</code> 时，先写一遍自己最顺手的<strong>记忆化搜索</strong>过掉，再立刻把它翻译成 <code>for</code> 循环填表。做完 3 道，你就能一眼看出“递归参数”就是“DP 数组下标”。</li>
+      <li><strong>按“必练”主线走完六大板块，暂缓较难进阶题：</strong>严格按照计划里的 15 道<strong>必练</strong>与 5 道<strong>标准新做作业</strong>（<code>3-5-7</code>、<code>3-4-5</code>、<code>4-2-8</code>、<code>3-4-6</code>、<code>3-5-9</code>）推进，每做完一个板块，自己默写一遍该板块的<strong>状态定义一句话模板</strong>，而不是背代码。</li>
+      <li><strong>用 2024/2025 往年卷做 3 小时全真模拟：</strong>走完第六轮后，不要提前看往年题的分类标签，直接开 3 小时计时写一套完整期末卷（前 5 题保底模拟/搜索/基础 DP，后 4 题冲前缀划分/区间/搜索+DP 综合，不会的题先写回溯拿部分分）。</li>
+    </ul>
+  </section>
+
+  <!-- References -->
+  <section class="sec">
+    <h2>Sources</h2>
+    <ol class="clean-list">
+      <li>用户上传学习计划：<code>动态规划做题计划.md</code>（计算概论 A Phase02 作业、往年题与七轮规划）</li>
+      <li>课程仓库（用户提供）：<a href="https://github.com/Tranquil-ink/fcpp-learning" target="_blank" rel="noopener noreferrer">Tranquil-ink/fcpp-learning</a></li>
+      <li>计划内外部题单：<a href="https://www.luogu.com.cn/training/211" target="_blank" rel="noopener noreferrer">洛谷 #211 动态规划的引入</a> · <a href="https://www.luogu.com.cn/training/212" target="_blank" rel="noopener noreferrer">洛谷 #212 线性状态动态规划</a> · <a href="https://www.luogu.com.cn/training/213" target="_blank" rel="noopener noreferrer">洛谷 #213 区间与环形动态规划</a></li>
+    </ol>
+  </section>
+
+</div>
+</body>
+</html>
